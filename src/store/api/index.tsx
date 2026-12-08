@@ -83,6 +83,7 @@ export const baseApi = createApi({
     "Referrals",
     "BonusTransactions",
     "Referees",
+    "WhatsappMessages",
   ],
   baseQuery: baseQueryWithAuth,
   endpoints: () => ({}),
