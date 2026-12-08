@@ -16,7 +16,7 @@ import {
   WhatsappStatus,
 } from "@/store/api/splits/whatsapp";
 import { MessageCircle } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import toast from "react-hot-toast";
 
 /** One status request for a whole table page. Spread the result into WhatsappAction. */
@@ -26,12 +26,16 @@ export function useWhatsappStatuses(phoneNumbers: (string | undefined)[]) {
     skip: !list.length,
   });
 
-  return (phoneNumber?: string) => ({
-    status: data?.results.find(
-      (result) => result.phoneNumber === (phoneNumber ?? ""),
-    ),
-    isError,
-  });
+  // Stable between renders so memoised table columns can depend on it
+  return useCallback(
+    (phoneNumber?: string) => ({
+      status: data?.results.find(
+        (result) => result.phoneNumber === (phoneNumber ?? ""),
+      ),
+      isError,
+    }),
+    [data, isError],
+  );
 }
 
 interface WhatsappActionProps {
