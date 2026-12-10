@@ -74,7 +74,25 @@ const YEARS = Array.from({ length: currentYear - 1899 }, (_, index) =>
   String(currentYear - index),
 );
 
-function DatePickerHeader({
+// Shared calendar styling, also used by DateRangePicker
+export const DATE_PICKER_CALENDAR_CLASS_NAME = `
+          tm-datepicker-calendar !w-auto !rounded-xl !border !border-gray-200 !bg-white !p-3 !font-outfit !text-gray-900 !shadow-theme-lg dark:!border-gray-700 dark:!bg-gray-800 dark:!text-white
+          [&_.react-datepicker__header]:!border-0 [&_.react-datepicker__header]:!bg-white [&_.react-datepicker__header]:!p-0 dark:[&_.react-datepicker__header]:!bg-gray-800
+          [&_.react-datepicker__current-month]:!text-gray-900 dark:[&_.react-datepicker__current-month]:!text-white
+          [&_.react-datepicker__month-container]:!float-none [&_.react-datepicker__month-container]:!w-[14.75rem]
+          [&_.react-datepicker__month]:!m-0 [&_.react-datepicker__month]:!w-full
+          [&_.react-datepicker__week]:!grid [&_.react-datepicker__week]:!grid-cols-7 [&_.react-datepicker__week]:!gap-0.5
+          [&_.react-datepicker__day-names]:!mb-1.5 [&_.react-datepicker__day-names]:!grid [&_.react-datepicker__day-names]:!grid-cols-7 [&_.react-datepicker__day-names]:!gap-0.5 [&_.react-datepicker__day-names]:!w-full
+          [&_.react-datepicker__day-name]:!m-0 [&_.react-datepicker__day-name]:!flex [&_.react-datepicker__day-name]:!h-7 [&_.react-datepicker__day-name]:!w-auto [&_.react-datepicker__day-name]:!items-center [&_.react-datepicker__day-name]:!justify-center [&_.react-datepicker__day-name]:!text-[11px] [&_.react-datepicker__day-name]:!font-medium [&_.react-datepicker__day-name]:!text-gray-600 dark:[&_.react-datepicker__day-name]:!text-gray-300
+          [&_.react-datepicker__day]:!m-0 [&_.react-datepicker__day]:!flex [&_.react-datepicker__day]:!size-8 [&_.react-datepicker__day]:!items-center [&_.react-datepicker__day]:!justify-center [&_.react-datepicker__day]:!rounded-md [&_.react-datepicker__day]:!border [&_.react-datepicker__day]:!border-transparent [&_.react-datepicker__day]:!text-sm [&_.react-datepicker__day]:!font-medium [&_.react-datepicker__day]:!leading-none [&_.react-datepicker__day]:!text-gray-800 [&_.react-datepicker__day]:!transition-colors dark:[&_.react-datepicker__day]:!text-gray-100
+          [&_.react-datepicker__day:hover]:!bg-gray-100 [&_.react-datepicker__day:hover]:!text-gray-900 dark:[&_.react-datepicker__day:hover]:!bg-white/10 dark:[&_.react-datepicker__day:hover]:!text-white
+          [&_.react-datepicker__day--outside-month]:!text-gray-400 dark:[&_.react-datepicker__day--outside-month]:!text-gray-500
+          [&_.react-datepicker__day--disabled]:!cursor-not-allowed [&_.react-datepicker__day--disabled]:!text-gray-300 dark:[&_.react-datepicker__day--disabled]:!text-gray-600
+          [&_.react-datepicker__day--selected]:!border-brand-500 [&_.react-datepicker__day--selected]:!bg-brand-500 [&_.react-datepicker__day--selected]:!text-white [&_.react-datepicker__day--selected]:!shadow-theme-xs
+          [&_.react-datepicker__day--keyboard-selected]:!border-brand-500 [&_.react-datepicker__day--keyboard-selected]:!bg-brand-500 [&_.react-datepicker__day--keyboard-selected]:!text-white
+        `;
+
+export function DatePickerHeader({
   date,
   changeMonth,
   changeYear,
@@ -318,22 +336,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
         showPopperArrow={false}
         popperPlacement="bottom-start"
         popperClassName="tm-datepicker-popper z-30 [&_.react-datepicker__triangle]:!hidden"
-        calendarClassName="
-          tm-datepicker-calendar !w-auto !rounded-xl !border !border-gray-200 !bg-white !p-3 !font-outfit !text-gray-900 !shadow-theme-lg dark:!border-gray-700 dark:!bg-gray-800 dark:!text-white
-          [&_.react-datepicker__header]:!border-0 [&_.react-datepicker__header]:!bg-white [&_.react-datepicker__header]:!p-0 dark:[&_.react-datepicker__header]:!bg-gray-800
-          [&_.react-datepicker__current-month]:!text-gray-900 dark:[&_.react-datepicker__current-month]:!text-white
-          [&_.react-datepicker__month-container]:!float-none [&_.react-datepicker__month-container]:!w-[14.75rem]
-          [&_.react-datepicker__month]:!m-0 [&_.react-datepicker__month]:!w-full
-          [&_.react-datepicker__week]:!grid [&_.react-datepicker__week]:!grid-cols-7 [&_.react-datepicker__week]:!gap-0.5
-          [&_.react-datepicker__day-names]:!mb-1.5 [&_.react-datepicker__day-names]:!grid [&_.react-datepicker__day-names]:!grid-cols-7 [&_.react-datepicker__day-names]:!gap-0.5 [&_.react-datepicker__day-names]:!w-full
-          [&_.react-datepicker__day-name]:!m-0 [&_.react-datepicker__day-name]:!flex [&_.react-datepicker__day-name]:!h-7 [&_.react-datepicker__day-name]:!w-auto [&_.react-datepicker__day-name]:!items-center [&_.react-datepicker__day-name]:!justify-center [&_.react-datepicker__day-name]:!text-[11px] [&_.react-datepicker__day-name]:!font-medium [&_.react-datepicker__day-name]:!text-gray-600 dark:[&_.react-datepicker__day-name]:!text-gray-300
-          [&_.react-datepicker__day]:!m-0 [&_.react-datepicker__day]:!flex [&_.react-datepicker__day]:!size-8 [&_.react-datepicker__day]:!items-center [&_.react-datepicker__day]:!justify-center [&_.react-datepicker__day]:!rounded-md [&_.react-datepicker__day]:!border [&_.react-datepicker__day]:!border-transparent [&_.react-datepicker__day]:!text-sm [&_.react-datepicker__day]:!font-medium [&_.react-datepicker__day]:!leading-none [&_.react-datepicker__day]:!text-gray-800 [&_.react-datepicker__day]:!transition-colors dark:[&_.react-datepicker__day]:!text-gray-100
-          [&_.react-datepicker__day:hover]:!bg-gray-100 [&_.react-datepicker__day:hover]:!text-gray-900 dark:[&_.react-datepicker__day:hover]:!bg-white/10 dark:[&_.react-datepicker__day:hover]:!text-white
-          [&_.react-datepicker__day--outside-month]:!text-gray-400 dark:[&_.react-datepicker__day--outside-month]:!text-gray-500
-          [&_.react-datepicker__day--disabled]:!cursor-not-allowed [&_.react-datepicker__day--disabled]:!text-gray-300 dark:[&_.react-datepicker__day--disabled]:!text-gray-600
-          [&_.react-datepicker__day--selected]:!border-brand-500 [&_.react-datepicker__day--selected]:!bg-brand-500 [&_.react-datepicker__day--selected]:!text-white [&_.react-datepicker__day--selected]:!shadow-theme-xs
-          [&_.react-datepicker__day--keyboard-selected]:!border-brand-500 [&_.react-datepicker__day--keyboard-selected]:!bg-brand-500 [&_.react-datepicker__day--keyboard-selected]:!text-white
-        "
+        calendarClassName={DATE_PICKER_CALENDAR_CLASS_NAME}
         dayClassName={(date) => {
           const today = new Date();
           const isToday = date.toDateString() === today.toDateString();
