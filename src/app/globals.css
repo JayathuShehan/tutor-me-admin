@@ -411,6 +411,81 @@
   color: #ffffff !important;
 }
 
+/*
+ * Date range picker (DateRangePicker). Scoped to .tm-datepicker-range so the
+ * single-date picker is unaffected. Kept in the utilities layer with higher
+ * specificity so it wins over the shared calendar's `!` Tailwind classes.
+ */
+@layer utilities {
+  .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--keyboard-selected:not(
+      .react-datepicker__day--in-range
+    ):not(.react-datepicker__day--in-selecting-range) {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: #1d2939 !important;
+  }
+
+  .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--in-range,
+  .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--in-selecting-range {
+    background: rgba(70, 95, 255, 0.1) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: #3641f5 !important;
+  }
+
+  .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--range-start,
+  .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--range-end,
+  .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--selecting-range-start,
+  .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--selecting-range-end {
+    background: #465fff !important;
+    border-color: #465fff !important;
+    color: #ffffff !important;
+  }
+
+  .dark
+    .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--keyboard-selected:not(
+      .react-datepicker__day--in-range
+    ):not(.react-datepicker__day--in-selecting-range) {
+    color: #f2f4f7 !important;
+  }
+
+  .dark
+    .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--in-range,
+  .dark
+    .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--in-selecting-range {
+    background: rgba(70, 95, 255, 0.2) !important;
+    color: #c2d6ff !important;
+  }
+
+  .dark
+    .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--range-start,
+  .dark
+    .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--range-end,
+  .dark
+    .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--selecting-range-start,
+  .dark
+    .tm-datepicker-calendar.tm-datepicker-range
+    .react-datepicker__day.react-datepicker__day--selecting-range-end {
+    background: #465fff !important;
+    border-color: #465fff !important;
+    color: #ffffff !important;
+  }
+}
+
 .flatpickr-calendar {
   @apply mt-2 !bg-white !rounded-xl !p-5 !border !border-gray-200 dark:!border-gray-800 !text-gray-500 dark:!bg-gray-dark dark:!text-gray-400 dark:!shadow-theme-xl 2xsm:!w-auto;
 }
