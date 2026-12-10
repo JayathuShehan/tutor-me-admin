@@ -1,5 +1,18 @@
 "use client";
 
+import { getPaginationRange } from "@/components/tables/DataTable";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import DateRangePicker, {
+  type DateRange,
+  EMPTY_DATE_RANGE,
+} from "@/components/ui/DateRangePicker";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DashboardRecentActivityItem } from "@/store/api/splits/dashboard";
 import { useFetchGradesQuery } from "@/store/api/splits/grades";
@@ -14,8 +27,42 @@ import {
   UserPlus,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
-import type { DashboardAnalytics } from "./useDashboardAnalytics";
+import { useEffect, useMemo, useState } from "react";
+import {
+  RECENT_ACTIVITY_PAGE_SIZE,
+  type RecentActivityFilter,
+  useRecentActivity,
+} from "./useRecentActivity";
+
+const ACTIVITY_FILTERS: { value: RecentActivityFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "tutor", label: "Tutor Updates" },
+  { value: "tutorRequest", label: "Request Updates" },
+  { value: "inquiry", label: "Inquiry Updates" },
+];
+
+const EMPTY_STATE_MESSAGES: Record<
+  RecentActivityFilter,
+  { title: string; description: string }
+> = {
+  all: {
+    title: "No recent activity yet.",
+    description:
+      "Tutor registrations, tutor requests, and contact inquiries will appear here once records are added.",
+  },
+  tutor: {
+    title: "No tutor updates yet.",
+    description: "Tutor registrations will appear here once records are added.",
+  },
+  tutorRequest: {
+    title: "No request updates yet.",
+    description: "Tutor requests will appear here once records are added.",
+  },
+  inquiry: {
+    title: "No inquiry updates yet.",
+    description: "Contact inquiries will appear here once records are added.",
+  },
+};
 
 type ActivityDisplayItem = {
   id: string;
@@ -140,11 +187,35 @@ const toDisplayItem = (
   };
 };
 
-export default function RecentActivityFeed({
-  analytics,
-}: {
-  analytics: DashboardAnalytics;
-}) {
+export default function RecentActivityFeed() {
+  const [filter, setFilter] = useState<RecentActivityFilter>("all");
+  const [page, setPage] = useState(1);
+  const [dateRange, setDateRange] = useState<DateRange>(EMPTY_DATE_RANGE);
+  const isDateFiltered = !!dateRange.from;
+  const recent = useRecentActivity(filter, page, dateRange);
+  const { totalPages, totalResults } = recent;
+
+  // Keep the page in range if the record count shrinks (e.g. records deleted)
+  useEffect(() => {
+    if (!recent.isFetching && page > totalPages) setPage(totalPages);
+  }, [page, recent.isFetching, totalPages]);
+
+  const handleFilterChange = (value: RecentActivityFilter) => {
+    if (value === filter) return;
+    setFilter(value);
+    setPage(1);
+  };
+
+  const handleDateRangeChange = (value: DateRange) => {
+    setDateRange(value);
+    setPage(1);
+  };
+
+  const handlePageChange = (value: number) => {
+    if (value < 1 || value > totalPages || value === page) return;
+    setPage(value);
+  };
+
   const { data: gradesData } = useFetchGradesQuery({
     page: 1,
     limit: 10000,
@@ -162,48 +233,88 @@ export default function RecentActivityFeed({
     return gradeMap;
   }, [gradesData?.results]);
 
-  // Backend already returns the 8 most-recent items merged and sorted
   const activities = useMemo(
     () =>
-      analytics.recentActivity.map((activity) =>
-        toDisplayItem(activity, gradeTitlesById),
-      ),
-    [analytics.recentActivity, gradeTitlesById],
+      recent.items.map((activity) => toDisplayItem(activity, gradeTitlesById)),
+    [recent.items, gradeTitlesById],
   );
 
-  const isLoading = analytics.isRecentLoading;
-  const isRefetching = analytics.isRecentFetching;
-  const isError = analytics.isRecentError;
-  const refetchActivity = analytics.refetchRecent;
+  const isLoading = recent.isLoading;
+  const isRefetching = recent.isFetching;
+  const isError = recent.isError;
+  const refetchActivity = recent.refetch;
+  const emptyState = isDateFiltered
+    ? {
+        title: "No activity found for the selected dates.",
+        description:
+          "Try a different date or period, or clear the date filter to see all activity.",
+      }
+    : EMPTY_STATE_MESSAGES[filter];
 
-  if (isLoading) {
-    return (
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div className="p-5 sm:p-6">
-          <div className="flex items-start gap-3">
-            <Skeleton className="h-10 w-10 rounded-lg" />
-            <div className="space-y-2">
-              <Skeleton className="h-5 w-36" />
-              <Skeleton className="h-4 w-64" />
-            </div>
-          </div>
-          <div className="mt-5 divide-y divide-gray-100 dark:divide-gray-800">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="flex items-center gap-3 py-4">
-                <Skeleton className="h-10 w-10 rounded-lg" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-4 w-48" />
-                  <Skeleton className="h-3.5 w-64" />
-                </div>
-                <Skeleton className="hidden h-6 w-20 rounded-lg sm:block" />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="h-[3px] bg-emerald-500" />
+  const showPagination = !isError && totalResults > RECENT_ACTIVITY_PAGE_SIZE;
+  const isFirstPage = page <= 1;
+  const isLastPage = page >= totalPages;
+  const rangeStart = (page - 1) * RECENT_ACTIVITY_PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * RECENT_ACTIVITY_PAGE_SIZE, totalResults);
+  const paginationRange = getPaginationRange({
+    currentPage: page,
+    totalPages,
+  });
+
+  const filterControls = (
+    <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div
+        role="tablist"
+        aria-label="Filter recent activity by type"
+        className="flex flex-wrap gap-2"
+      >
+        {ACTIVITY_FILTERS.map(({ value, label }) => {
+          const isActive = value === filter;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => handleFilterChange(value)}
+              className={`inline-flex h-9 items-center rounded-lg border px-3 text-sm font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:focus-visible:ring-blue-400 ${
+                isActive
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                  : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
-    );
-  }
+
+      <DateRangePicker
+        id="recent-activity-date-filter"
+        aria-label="Filter recent activity by date"
+        value={dateRange}
+        onChange={handleDateRangeChange}
+        className="w-full sm:w-fit"
+      />
+    </div>
+  );
+
+  // Header and filters stay visible; only the list area shows a skeleton so a
+  // filter switch to a not-yet-loaded type doesn't hide the controls.
+  const loadingRows = (
+    <div className="mt-5 divide-y divide-gray-100 dark:divide-gray-800">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div key={index} className="flex items-center gap-3 py-4">
+          <Skeleton className="h-10 w-10 rounded-lg" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-48" />
+            <Skeleton className="h-3.5 w-64" />
+          </div>
+          <Skeleton className="hidden h-6 w-20 rounded-lg sm:block" />
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -238,7 +349,11 @@ export default function RecentActivityFeed({
           )}
         </div>
 
-        {isError && activities.length === 0 ? (
+        {filterControls}
+
+        {isLoading ? (
+          loadingRows
+        ) : isError && activities.length === 0 ? (
           <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-8 text-center text-sm text-red-700 dark:border-red-900/40 dark:bg-red-500/10 dark:text-red-300">
             <div className="mx-auto flex max-w-md flex-col items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-100 text-red-600 dark:bg-red-500/10 dark:text-red-300">
@@ -256,15 +371,17 @@ export default function RecentActivityFeed({
         ) : activities.length === 0 ? (
           <div className="mt-5 rounded-xl border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
             <p className="font-medium text-gray-700 dark:text-gray-300">
-              No recent activity yet.
+              {emptyState.title}
             </p>
-            <p className="mt-1">
-              Tutor registrations, tutor requests, and contact inquiries will
-              appear here once records are added.
-            </p>
+            <p className="mt-1">{emptyState.description}</p>
           </div>
         ) : (
-          <div className="mt-5 divide-y divide-gray-100 rounded-xl border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+          <div
+            aria-busy={isRefetching}
+            className={`mt-5 divide-y divide-gray-100 rounded-xl border border-gray-200 transition-opacity dark:divide-gray-800 dark:border-gray-800 ${
+              isRefetching ? "opacity-60" : ""
+            }`}
+          >
             {activities.map(
               ({
                 id,
@@ -313,6 +430,50 @@ export default function RecentActivityFeed({
                 </Link>
               ),
             )}
+          </div>
+        )}
+
+        {!isLoading && showPagination && activities.length > 0 && (
+          <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              Showing {rangeStart}-{rangeEnd} of {totalResults}
+            </p>
+            <Pagination className="mx-0 w-auto text-gray-500 dark:text-white/90">
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    disabled={isFirstPage}
+                    aria-disabled={isFirstPage}
+                    onClick={() => handlePageChange(page - 1)}
+                  />
+                </PaginationItem>
+                {paginationRange.map((pageNumber, index) =>
+                  pageNumber === "dots" ? (
+                    <PaginationItem key={`dots-${index}`}>
+                      <span className="select-none px-3 text-gray-400">
+                        ...
+                      </span>
+                    </PaginationItem>
+                  ) : (
+                    <PaginationItem key={pageNumber}>
+                      <PaginationLink
+                        isActive={pageNumber === page}
+                        onClick={() => handlePageChange(pageNumber)}
+                      >
+                        {pageNumber}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ),
+                )}
+                <PaginationItem>
+                  <PaginationNext
+                    disabled={isLastPage}
+                    aria-disabled={isLastPage}
+                    onClick={() => handlePageChange(page + 1)}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
           </div>
         )}
       </div>

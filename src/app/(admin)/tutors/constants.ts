@@ -18,3 +18,18 @@ export function formatYearsExperience(value?: number | string | null): string {
   }
   return String(value);
 }
+
+// Same format as the other admin tables' "Created Date" columns.
+// Returns "" when the date is missing or invalid so callers show a placeholder.
+export function formatCreatedDate(value?: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
