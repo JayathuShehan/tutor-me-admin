@@ -1,7 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @next/next/no-img-element */
 "use client";
 
-import { formatYearsExperience } from "@/app/(admin)/tutors/constants";
+import {
+  formatCreatedDate,
+  formatYearsExperience,
+} from "@/app/(admin)/tutors/constants";
 import { TUTOR_STATUS_STYLE_CLASSES } from "@/configs/app-constants";
 import { Button } from "@/components/ui/button/Button";
 import {
@@ -63,6 +66,7 @@ interface ViewTutorProps {
     agreeAssignmentInfo?: boolean;
     createdAt?: string;
     updatedAt?: string;
+    referralCode?: string;
     tutorMediums?: string[] | { id?: string; title?: string }[];
     grades?: string[] | { id?: string; title?: string }[];
     subjects?: string[] | { id?: string; title?: string }[];
@@ -563,6 +567,22 @@ export function ViewTutor({ tutor }: ViewTutorProps) {
                   value={tutor.contactNumber}
                   className={displayFieldClass}
                 />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-3">
+                  <Label>Referral Code</Label>
+                  <CopyableDisplayField
+                    label="Referral Code"
+                    value={tutor.referralCode}
+                    className={`${displayFieldClass} font-mono tracking-wider`}
+                  />
+                </div>
+                <div className="grid gap-3">
+                  <Label>Created Date</Label>
+                  <div className={displayFieldClass}>
+                    {formatCreatedDate(tutor.createdAt) || "N/A"}
+                  </div>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="grid gap-3">
