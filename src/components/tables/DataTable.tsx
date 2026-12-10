@@ -134,7 +134,7 @@ interface DataTableProps<T> {
   bulkStatusUpdate?: BulkStatusUpdateConfig<T>;
 }
 
-function getPaginationRange({
+export function getPaginationRange({
   currentPage,
   totalPages,
   siblingCount = 1,
