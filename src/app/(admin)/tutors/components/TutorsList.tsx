@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  useWhatsappStatuses,
+  WhatsappAction,
+} from "@/components/shared/whatsapp-action";
 import DataTable from "@/components/tables/DataTable";
 import { Input } from "@/components/ui/input";
 import {
@@ -805,6 +809,9 @@ export default function TutorsList() {
   const totalPages = isClassTypeFilterActive
     ? Math.max(1, Math.ceil(totalResults / limit))
     : data?.totalPages || 1;
+  const getWhatsappStatus = useWhatsappStatuses(
+    tutors.map((tutor) => tutor.contactNumber),
+  );
 
   const deleteTutorForBulk = useCallback(
     async (tutor: Tutor) => {
@@ -968,12 +975,18 @@ export default function TutorsList() {
         className:
           "min-w-[140px] max-w-[200px] truncate overflow-hidden cursor-default",
         render: (row: Tutor) => (
-          <span
-            title={row.contactNumber || "No contact provided"}
-            className={`truncate block ${!row.contactNumber ? "text-gray-400 italic" : ""}`}
-          >
-            {getSafeValue(row.contactNumber, "No contact provided")}
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span
+              title={row.contactNumber || "No contact provided"}
+              className={`truncate block ${!row.contactNumber ? "text-gray-400 italic" : ""}`}
+            >
+              {getSafeValue(row.contactNumber, "No contact provided")}
+            </span>
+            <WhatsappAction
+              name={row.fullName || "this tutor"}
+              {...getWhatsappStatus(row.contactNumber)}
+            />
+          </div>
         ),
       },
 
@@ -1095,7 +1108,7 @@ export default function TutorsList() {
         ),
       },
     ],
-    [handleToggleSort, sortCriteria],
+    [getWhatsappStatus, handleToggleSort, sortCriteria],
   );
 
   return (

@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  useWhatsappStatuses,
+  WhatsappAction,
+} from "@/components/shared/whatsapp-action";
 import DataTable, { Column } from "@/components/tables/DataTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -476,6 +480,9 @@ export default function RequestForTutorsList() {
     ? Math.max(1, Math.ceil(totalResults / limit))
     : data?.totalPages || 1;
   const focusedRequestReference = getRequestReference(focusedRequestId);
+  const getWhatsappStatus = useWhatsappStatuses(
+    tutors.map((row) => row.phoneNumber),
+  );
 
   const getGradeId = useCallback(
     (grade: unknown): string => {
@@ -576,12 +583,18 @@ export default function RequestForTutorsList() {
         header: "Contact Number",
         className: "min-w-[140px] max-w-[200px] truncate overflow-hidden",
         render: (row: RequestTutors) => (
-          <span
-            title={row.phoneNumber || "No contact"}
-            className={`truncate block ${!row.phoneNumber ? "text-gray-400 italic" : ""}`}
-          >
-            {getSafeValue(row.phoneNumber, "No contact")}
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span
+              title={row.phoneNumber || "No contact"}
+              className={`truncate block ${!row.phoneNumber ? "text-gray-400 italic" : ""}`}
+            >
+              {getSafeValue(row.phoneNumber, "No contact")}
+            </span>
+            <WhatsappAction
+              name={row.name || "this person"}
+              {...getWhatsappStatus(row.phoneNumber)}
+            />
+          </div>
         ),
       },
       {
@@ -727,6 +740,7 @@ export default function RequestForTutorsList() {
       getEffectiveStatus,
       getGradeId,
       getGradeTitle,
+      getWhatsappStatus,
       handleToggleSort,
       refetch,
       sortCriteria,

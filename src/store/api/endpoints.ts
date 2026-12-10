@@ -23,6 +23,7 @@ export const Endpoints = {
   Levels: "/v1/levels",
   TuitionAssignments: "/v1/tuition-assignments",
   RequestTutor: "/v1/requestTutor",
+  WhatsappMessages: "/v1/whatsapp-messages",
   DashboardSummary: "/v1/dashboard/summary",
   DashboardFull: "/v1/dashboard/full",
   Referrals: "/v1/referrals",
