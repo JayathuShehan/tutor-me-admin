@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCreatedDate } from "@/app/(admin)/tutors/constants";
 import {
   useWhatsappStatuses,
   WhatsappAction,
@@ -41,7 +42,6 @@ import {
   ArrowUp,
   CheckCircle,
   ChevronsUpDown,
-  Copy,
   Loader2,
   Search,
   ShieldOff,
@@ -991,34 +991,18 @@ export default function TutorsList() {
       },
 
       {
-        key: "referralCode",
-        header: "Referral Code",
+        key: "createdAt",
+        header: "Created Date",
         className: "min-w-[160px] max-w-[200px] overflow-hidden cursor-default",
+        bodyClassName: "text-[0.75rem] font-mono",
         render: (row: Tutor) => {
-          if (!row.referralCode) {
+          const createdDate = formatCreatedDate(row.createdAt);
+          if (!createdDate) {
             return (
-              <span className="text-gray-400 italic text-sm">No code</span>
+              <span className="text-gray-400 italic text-sm">No date</span>
             );
           }
-          return (
-            <div className="flex items-center gap-1.5">
-              <span className="font-mono text-sm text-gray-800 dark:text-gray-100 tracking-wider">
-                {row.referralCode}
-              </span>
-              <button
-                type="button"
-                title="Copy referral code"
-                onClick={() => {
-                  navigator.clipboard.writeText(row.referralCode!).then(() => {
-                    toast.success("Referral code copied!");
-                  });
-                }}
-                className="p-1 rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-              >
-                <Copy className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          );
+          return <span className="whitespace-nowrap">{createdDate}</span>;
         },
       },
 
