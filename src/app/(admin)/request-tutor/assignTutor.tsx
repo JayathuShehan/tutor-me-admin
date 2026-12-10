@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  useFetchAssignedRequestCountsQuery,
   useUpdateAssignedTutorMutation,
   useUpdateStatusMutation,
 } from "@/store/api/splits/request-tutor";
@@ -175,6 +176,11 @@ function TutorBlockItem({
     subjectId: isObjectId ? tutorBlock.subject : undefined,
   });
 
+  const { data: requestCounts } = useFetchAssignedRequestCountsQuery(
+    undefined,
+    { refetchOnMountOrArgChange: true },
+  );
+
   const tutors = (data?.results ?? []).filter((tutor) => {
     const statusMatch = tutor.status?.toLowerCase() === "approved";
     const gradeMatch = tutorMatchesGrade(tutor.grades, gradeId, gradeTitle);
@@ -314,6 +320,8 @@ function TutorBlockItem({
             {tutors.map((tutor) => (
               <SelectItem key={tutor.id} value={tutor.id}>
                 {tutor.fullName || tutor.name}
+                {requestCounts &&
+                  ` · Active requests: ${requestCounts[tutor.id] ?? 0}`}
               </SelectItem>
             ))}
           </SelectContent>
