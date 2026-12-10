@@ -119,6 +119,8 @@ export type FetchInquiryRequest = {
   name?: string;
   email?: string;
   sortBy?: string;
+  createdFrom?: string;
+  createdTo?: string;
 };
 
 export type FetchLevelRequest = {
@@ -300,12 +302,16 @@ export type FetchTutorsRequest = {
   tutorId?: string;
   gradeId?: string;
   subjectId?: string;
+  createdFrom?: string;
+  createdTo?: string;
 };
 export type FetchRequestForTutor = {
   search?: string;
   page?: number;
   limit?: number;
   sortBy?: string;
+  createdFrom?: string;
+  createdTo?: string;
   requestTutorId?: string;
   name?: string;
   email?: string;
