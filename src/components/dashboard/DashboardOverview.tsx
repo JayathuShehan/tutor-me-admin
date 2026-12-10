@@ -5,8 +5,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthContext } from "@/context";
 import { useFetchUserByIdQuery } from "@/store/api/splits/users";
 import { containerVariants } from "@/types/animation-types";
-import { statCards } from "@/types/dashboard-types";
 import type { SummaryKey } from "@/types/dashboard-types";
+import { statCards } from "@/types/dashboard-types";
 import { AlertTriangle, ArrowUpRight, RefreshCw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
@@ -26,15 +26,6 @@ type StatTrend = {
 
 const capitalize = (value: string) =>
   value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
-
-const getInitials = (name: string) =>
-  name
-    .split(" ")
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
 /** Convert a pre-computed backend trend into the display shape used by stat cards. */
 const buildStatTrendFromServer = (trend: {
@@ -357,7 +348,7 @@ export default function DashboardOverview() {
         <NeedsAttentionPanel analytics={analytics} className="xl:col-span-4" />
       </div>
 
-      <RecentActivityFeed analytics={analytics} />
+      <RecentActivityFeed />
     </motion.div>
   );
 }
