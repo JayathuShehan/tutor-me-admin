@@ -24,6 +24,14 @@ export const RequestTutorApi = baseApi.injectEndpoints({
       providesTags: [{ type: "RequestTutor", id: "LIST" }],
     }),
 
+    fetchAssignedRequestCounts: build.query<Record<string, number>, void>({
+      query: () => ({
+        url: `${Endpoints.RequestTutor}/assigned-counts`,
+        method: "GET",
+      }),
+      providesTags: [{ type: "RequestTutor", id: "LIST" }],
+    }),
+
     fetchRequestForTutorsById: build.query<RequestTutors, string>({
       query: (id) => ({
         url: `${Endpoints.RequestTutor}/${id}`,
@@ -100,6 +108,7 @@ export const RequestTutorApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useFetchAssignedRequestCountsQuery,
   useFetchRequestForTutorsQuery,
   useLazyFetchRequestForTutorsQuery,
   useFetchRequestForTutorsByIdQuery,
